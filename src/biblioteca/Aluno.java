@@ -3,14 +3,9 @@ package biblioteca;
 public class Aluno extends Usuario {
     private int matricula;
 
-    public Aluno(String nome, int matricula, ServicoNotificacao notificador, BibliotecaMediator mediator) {
-        super(nome, notificador, mediator);
+    public Aluno(String nome, int matricula, ServicoNotificacao notificador, BibliotecaMediator mediator, EstrategiaPrazo estrategiaPrazo) {
+        super(nome, notificador, mediator, estrategiaPrazo);
         this.matricula = matricula;
-    }
-
-    @Override
-    public int obterDiasDevolucao() {
-        return 7;
     }
 
     @Override

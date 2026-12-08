@@ -5,14 +5,26 @@ public abstract class Usuario implements Imprimivel {
     private Emprestimo emprestimoAtivo;
     protected ServicoNotificacao notificador; // DIP
     protected BibliotecaMediator mediator;      // Padrão Mediator
+    protected EstrategiaPrazo estrategiaPrazo;  // Padrão Strategy
 
-    public Usuario(String nome, ServicoNotificacao notificador, BibliotecaMediator mediator) {
+    public Usuario(String nome, ServicoNotificacao notificador, BibliotecaMediator mediator, EstrategiaPrazo estrategiaPrazo) {
         this.nome = nome;
         this.notificador = notificador;
         this.mediator = mediator;
+        this.estrategiaPrazo = estrategiaPrazo;
     }
 
-    public abstract int obterDiasDevolucao();
+    public int obterDiasDevolucao() {
+        return this.estrategiaPrazo.calcularDiasDevolucao();
+    }
+
+    public void setEstrategiaPrazo(EstrategiaPrazo estrategiaPrazo) {
+        this.estrategiaPrazo = estrategiaPrazo;
+    }
+
+    public EstrategiaPrazo getEstrategiaPrazo() {
+        return estrategiaPrazo;
+    }
 
     public boolean alugar(ItemEmprestavel item) {
         return this.mediator.solicitarEmprestimo(this, item);

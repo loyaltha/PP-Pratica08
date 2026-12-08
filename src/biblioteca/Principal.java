@@ -12,7 +12,6 @@ public class Principal {
         Revista revista1 = new Revista("Ciência Hoje", 42);
         Enciclopedia enciclopedia1 = new Enciclopedia("Barsa", 1);
 
-        //soma todos os itens do acervo
         int totalGeralAcervo = Livro.getTotalLivros() + Revista.getTotalRevistas() + Enciclopedia.getTotalEnciclopedias();
 
         System.out.println("\n--- RESUMO DO ACERVO ---");
@@ -22,14 +21,10 @@ public class Principal {
         System.out.println("Total geral de itens no acervo: " + totalGeralAcervo + "\n");
 
         // Criando as notificações base decoradas dinamicamente (Padrão Decorator + DIP)
-        // Aluno: Notificação via Console decorada com SMS
         ServicoNotificacao notifAluno = new NotificacaoSMSDecorator(
                                             new NotificacaoConsole()
                                         );
-        
-        System.out.println();
 
-        // Professor: Notificação via E-mail decorada com WhatsApp, SMS e Log de Auditoria
         ServicoNotificacao notifProf = new NotificacaoLogDecorator(
                                            new NotificacaoWhatsAppDecorator(
                                                new NotificacaoSMSDecorator(
@@ -38,21 +33,27 @@ public class Principal {
                                            )
                                        );
 
-        // Injetando a abstração ServicoNotificacao e o BibliotecaMediator nos usuários
-        Aluno aluno1 = new Aluno("João Silva", 12345, notifAluno, mediadorBiblioteca);
-        Professor prof1 = new Professor("Marco Maciel", "Computação", notifProf, mediadorBiblioteca);
+        // Instanciando as Estratégias de Prazo (Padrão Strategy)
+        EstrategiaPrazo prazoAluno = new PrazoPadraoAluno();
+        EstrategiaPrazo prazoProf = new PrazoPadraoProfessor();
+        EstrategiaPrazo prazoEstendido = new PrazoFeriasOuPesquisa();
 
-        // Polimorfismo e Inversão de Dependência (Alugando diferentes ItemEmprestavel via Mediator)
+        // Injetando Notificador, Mediator e Strategy nos usuários
+        Aluno aluno1 = new Aluno("João Silva", 12345, notifAluno, mediadorBiblioteca, prazoAluno);
+        Professor prof1 = new Professor("Marco Maciel", "Computação", notifProf, mediadorBiblioteca, prazoProf);
+
+        // Aluguéis iniciais
         System.out.println("--- ALUGUÉIS ---");
-        aluno1.alugar(livro1); // Notifica via Console + SMS
+        aluno1.alugar(livro1); // Prazo de 7 dias (PrazoPadraoAluno)
         System.out.println();
 
-        prof1.alugar(revista1); // Aluga Revista e notifica via E-mail + SMS + WhatsApp + Log
+        prof1.alugar(revista1); // Prazo de 15 dias (PrazoPadraoProfessor)
         System.out.println();
 
-        // Sobrecarga (Renovação)
-        System.out.println("--- RENOVAÇÃO ---");
-        aluno1.alugar(livro1, true);
+        // Troca de estratégia em tempo de execução (ex: aluno entrou em projeto de pesquisa / período de férias)
+        System.out.println("--- RENOVAÇÃO COM ALTERAÇÃO DE ESTRATÉGIA ---");
+        aluno1.setEstrategiaPrazo(prazoEstendido);
+        aluno1.alugar(livro1, true); // Novo prazo passa a ser 30 dias sem alterar a classe Aluno
         System.out.println();
 
         // Devolução
@@ -60,7 +61,7 @@ public class Principal {
         prof1.devolver();
         System.out.println();
 
-        // Testando a Interface (imprimirDados) e o Polimorfismo
+        // Testando a Interface (imprimirDados)
         System.out.println("--- DADOS DOS OBJETOS (Interface Imprimivel) ---");
         livro1.imprimirDados();
         revista1.imprimirDados();
